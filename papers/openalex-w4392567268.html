@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wafer-Scale Computing: Advancements, Challenges, and Future Perspectives [Feature] · Yuhao Ji</title>
+<link rel="stylesheet" href="../css/jemdoc.css">
+<link rel="stylesheet" href="../css/myMiddle.css">
+<style>
+#tlayout { width: 100%; table-layout: fixed; }
+#layout-content { width: auto; }
+.paper-note { color: #555; font-size: .94em; line-height: 1.5; }
+.paper-banner { border-left: 4px solid #527bbd; background: #f4f7fb; padding: .7em 1em; margin: 1em 0; }
+.paper-warning { border-left: 4px solid #b33; background: #fff3f3; padding: .7em 1em; margin: 1em 0; }
+.paper-card { border: 1px solid #ddd; padding: 1em; margin: 1em 0; line-height: 1.55; }
+.paper-card h2 { margin-top: 0; }
+.paper-report p { line-height: 1.7; margin: .65em 0; }
+.paper-exhibit { border-left: 3px solid #aaa; padding-left: .8em; margin: .8em 0; }
+.paper-report details { margin: 1em 0; }
+.paper-report .math.block { overflow-x: auto; margin: .6em 0; }
+.paper-report .math-error { color: #a33; }
+.paper-figure { margin: 1.1em auto 1.6em; max-width: 720px; text-align: center; }
+.paper-figure img { display: block; max-width: 100%; height: auto; margin: auto; border: 1px solid #ddd; }
+.paper-figure figcaption { color: #555; font-size: .9em; margin-top: .4em; }
+</style>
+</head><body><table id="tlayout"><tr valign="top">
+<td id="layout-menu"><nav aria-label="Site navigation"><div class="menu-item"><a href="../index.html">Home</a></div><div class="menu-item"><a href="../papers/index.html">Daily Papers</a></div></nav></td>
+<td id="layout-content"><p><a href="index.html">← Daily Papers</a></p><div class="paper-warning">本报告由大模型自动生成，可能存在理解、归纳或数据转述错误；请以原论文为准。</div><h1>Wafer-Scale Computing: Advancements, Challenges, and Future Perspectives [Feature]</h1><p class="paper-note">Yang Hu, Xinhan Lin, Huizheng Wang, Zhen He, Xingmao Yu, Jiahao Zhang, Qize Yang, Zheng Guang Xu, Sihan Guan, Jiahao Fang, Haoran Shang, Xinru Tang, Xu Dai, Shaojun Wei, Shouyi Yin · IEEE Circuits and Systems Magazine · 2024 · <a href="https://doi.org/10.1109/mcas.2024.3349669">原文</a> · <a href="https://arxiv.org/pdf/2310.09568">PDF</a></p><p class="paper-note"></p><p class="paper-note">报告模型：gemini-3.1-pro-preview / high</p><div class="paper-report"><p>这是一篇发表于 2023 年末的综述文章《Wafer-scale Computing: Advancements, Challenges, and Future Perspectives》。文章系统性地梳理了“晶圆级计算（Wafer-scale Computing）”这一新兴计算范式的背景、架构设计、互连协议、编译工具链、物理集成、系统散热及容错机制。</p>
+<p>以下按文章的结构，逐章为你详细解析本文的核心脉络和技术细节。</p>
+<hr />
+<h3>一、引言（Introduction）与背景（Background）</h3>
+<p>在这两段中，作者建立了一个基本的矛盾：AI 算力猛增与摩尔定律停滞之间的巨大鸿沟。</p>
+<p><strong>问题背景：</strong>
+近年来，以 Transformer 架构为基础的人工智能（AI）大模型（如 ChatGPT）对算力（Computing Power，本文主要以 FLOPS，即每秒浮点运算次数来衡量，单位：原文未说明）的需求呈爆炸式增长，两年内暴增了 1000 倍。
+<strong>【背景补充】</strong>：传统上，推高芯片算力主要依赖两条路径：</p>
+<ol>
+<li><strong>提升晶体管密度</strong>：受摩尔定律（Moore's Law，晶体管密度约每两年翻番）和登纳德缩放比例定律（Dennard scaling，随晶体管变小，功率密度保持恒定）驱动。</li>
+<li><strong>增大芯片面积</strong>。</li>
+</ol>
+<p><strong>传统路径的终结：</strong>
+文章指出，在 3nm 工艺后，晶体管密度提升极其困难；而芯片面积受限于光刻机的<strong>光罩尺寸限制（Reticle Limit / Max Exposure Area）</strong>。光罩尺寸（通常约为 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>858</mn><msup><mtext> mm</mtext><mn>2</mn></msup></mrow></math></span>）是光刻机单次曝光能覆盖的最大面积，想要突破这个面积制造单片芯片，会导致工艺良率急剧下降。
+面对算力不足，业界目前的常规做法是构建<strong>加速器集群（Accelerator Clusters）</strong>，即用网线或专用通信网络（如 NVIDIA 的 NVLink）将成百上千张 GPU 连在一起。但这带来了严重的<strong>带宽瓶颈</strong>——芯片间数据的传输速度远低于芯片内，限制了整体性能。</p>
+<p><strong>作者提出的解法：晶圆级计算（Wafer-scale Computing）</strong>
+这是本文的核心定义。作者将其定义为：利用先进封装或掩膜拼接技术，将多个芯粒（Chiplet，指预先制造好、具有特定功能的小型裸芯片）紧密集成，使整个芯片面积扩展到整个硅晶圆的级别（大于 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>10</mn><mo>,</mo><mn>000</mn><msup><mtext> mm</mtext><mn>2</mn></msup></mrow></math></span>）。它能在单一计算平台上提供惊人的算力（数个 POPS，单位：原文未说明）和极高的芯粒间通信带宽密度（<span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&gt;</mo><mn>15</mn><mtext> GB/s/mm</mtext></mrow></math></span>）。</p>
+<p>结合<strong>图 1</strong>（算力供需剪刀差）和<strong>图 2</strong>（算力受限于工艺密度与曝光面积），作者论证了晶圆级计算不是简单地把芯片做大，而是一种为了绕开光刻面积物理墙、消灭集群通信瓶颈而被迫催生的颠覆性硬件范式。</p><figure class="paper-figure"><a href="https://arxiv.org/pdf/2310.09568#page=1"><img src="figures/openalex-w4392567268/figure-1.png" alt="Figure 1: Scissors difference between the required/provided computing powers" loading="lazy"></a><figcaption>Figure 1 · <a href="https://arxiv.org/pdf/2310.09568#page=1">原文 PDF 第 1 页</a></figcaption></figure><figure class="paper-figure"><a href="https://arxiv.org/pdf/2310.09568#page=2"><img src="figures/openalex-w4392567268/figure-2.png" alt="Figure 2: Limiting factors of computing power" loading="lazy"></a><figcaption>Figure 2 · <a href="https://arxiv.org/pdf/2310.09568#page=2">原文 PDF 第 2 页</a></figcaption></figure>
+<hr />
+<h3>二、体系结构设计（Architecture）</h3>
+<p>这一节深入讨论了晶圆级芯片的内部组织方式。在讲解本节前，我们需要先建立**【背景补充】的系统全貌**：一个计算系统通常由计算核心（处理指令和数据）、存储层次（暂存数据）和片上网络（NoC，负责在核心和存储间搬运数据）组成。对于晶圆级计算，由于面积扩大了数十倍，传统单芯片的架构经验不再适用。</p>
+<p><strong>1. 晶圆级系统的层级划分（Hierarchy）</strong>
+作者选取了三个现有的代表性晶圆级系统，明确了它们各自的架构划分：</p>
+<ul>
+<li><strong>UCLA &amp; UIUC 的研究方案</strong>：基本单元是常规的 ARM 核心。这些核心组成一个 Compute Chiplet（计算芯粒），再与 Memory Chiplet（存储芯粒）组合构成一个 <strong>Tile（瓦片，本文指构成晶圆的物理拼图单元）</strong>。整个晶圆由 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>32</mn><mo>×</mo><mn>32</mn></mrow></math></span> 个异构的 Tile 组成。</li>
+<li><strong>Tesla Dojo（特斯拉用于自动驾驶训练的超算）</strong>：其基本单元是 Dojo Node（一个拥有独立指令分发和向量计算单元的完整计算机）。多个 Node 构成一个 D1 Die（单片裸芯），25 个 D1 Die 和 40 个 I/O Die 通过先进封装拼成一个 Dojo Training Tile（晶圆级系统）。</li>
+<li><strong>Cerebras CS-2</strong>：基本单元是极小的 Tensor-focused Core（专为张量运算设计的核心）。大量小核心构成一台 WSE-2（晶圆级引擎，即一整块毫无缝隙的晶圆）。</li>
+</ul>
+<p>这里体现了设计哲学的分歧：Cerebras 偏向海量极小核心，Tesla 偏向全功能复杂核心，UCLA 偏向通用 ARM 核心（详见<strong>表 2</strong>及<strong>图 6、7、8</strong>）。</p><figure class="paper-figure"><a href="https://arxiv.org/pdf/2310.09568#page=7"><img src="figures/openalex-w4392567268/figure-6.png" alt="Figure 6: Overall architecture and microarchitecture of UCLA&amp;UIUC’s work. Adapted from [16]" loading="lazy"></a><figcaption>Figure 6 · <a href="https://arxiv.org/pdf/2310.09568#page=7">原文 PDF 第 7 页</a></figcaption></figure>
+<p><strong>2. 片上网络（NoC）架构</strong>
+<strong>图 10</strong> 展示了常见的拓扑结构（Mesh 网格、Torus 环面、Binary Tree 二叉树等）。作者指出，尽管在理论上树状网络在节点增多时最大跳数（通信延迟）更低，但在晶圆级系统的物理连线中，**2D Mesh（二维网格）**或 **Torus（二维环面）**占据绝对主导地位。
+<em>设计的物理约束（硬件强制选择）</em>：因为在二维硅片表面布线，Mesh 和 Torus 最容易从物理版图上进行横向/纵向扩展（Scale-out）；而且在某个路由器损坏时，Mesh 结构更容易找到绕行的替代路径。</p><figure class="paper-figure"><a href="https://arxiv.org/pdf/2310.09568#page=9"><img src="figures/openalex-w4392567268/figure-10.png" alt="Figure 10: Common-Used NoC topologies. Adapted from [61].                                          differences between DRAM units and compute logics" loading="lazy"></a><figcaption>Figure 10 · <a href="https://arxiv.org/pdf/2310.09568#page=9">原文 PDF 第 9 页</a></figcaption></figure>
+<p><strong>3. 存储系统（Memory System）设计</strong>
+传统加速器（如 GPU）通常采用“片上少量共享 SRAM + 片外海量 DRAM”的结构。但在晶圆级系统中，作者观察到一个共性：它们均激进地采用<strong>全分布式片上 SRAM</strong>。
+<em>为什么这么设计？这涉及严重的物理与 EDA/集成工艺冲突</em>：
+由于 DRAM（动态随机存取存储器）的制造工艺与核心逻辑运算电路的工艺在掺杂、金属层结构上完全不同，目前无法将大容量 DRAM 直接高良率地制造在带有逻辑计算核心的同一片晶圆上。因此，晶圆级芯片只能被迫依赖全分布式的 SRAM，并利用其极其恐怖的 NoC 带宽来维持数据流。</p>
+<hr />
+<h3>三、互连接口与协议（Interconnection Interfaces and Protocols）</h3>
+<p>当系统被拉大到整个晶圆时，互连按空间尺度被严格分为三个层级：晶粒内（Intra-Die）、晶粒间（Inter-Die）和片外（Off-Chip）。</p>
+<p><strong>1. 物理层面的硬件选择</strong>
+对于晶粒间（Inter-Die）互连，设计中存在串行（Serial）和并行（Parallel）两种接口。
+<em>串行接口</em>（如 USR SerDes、Apple UltraFusion）能在较远距离传输。
+<em>并行接口</em>（如 Intel AIB，TSMC LIPINCON）能提供更高的带宽密度和更低的功耗，但<strong>物理约束</strong>要求晶粒之间的物理间距必须极短。</p>
+<p><strong>2. 互连协议与 2D NoC 的物理补偿</strong>
+为了连接这些接口，传统集群通常采用 PCIe（外设组件互连标准协议，本文用传输率 GT/s 描述）、Ethernet（以太网）或 NVLink 等协议嵌套。
+<em>由于晶圆级特性的协议调整</em>：传统集群的互连是在三维物理空间里用线缆连接的（可以随意搭建无阻塞的胖树 Fat-Tree 网络）。但晶圆级芯片被“拍扁”在一个 2D 平面上，越靠近晶圆中心的位置，网络拥塞越严重。
+<em>作者怎么做</em>：文章引用了 Tesla 的解决方案指明方向。Tesla 提出了 Tesla Transport Protocol (TTP) 协议旨在通过统一跨尺度的通信协议来消除不同协议转换时的性能损耗，并发明了 Z-Plane 拓扑和 Tesla Transport Protocol over Ethernet (TTPoE) 协议在逻辑协议上为 2D 物理拓扑建立横跨较远节点的“快捷方式（shortcuts）”。</p>
+<hr />
+<h3>四、编译工具链（Compiler Tool Chain）</h3>
+<p>这一节是体系结构与 EDA（特别是布局与映射）产生紧密联系的地方。</p>
+<p><strong>【背景补充】编译流程全貌</strong>：通常，编译器将用户用框架（如 PyTorch）写的深度学习计算图提取为高级的中间表示（High-Level IR，一张包含操作节点和数据依赖边的有向无环图）。随后进行图优化（如算子融合），然后执行<strong>任务映射（Task Mapping）</strong>，即将子任务分配到硬件上，最后生成机器码（见<strong>图 12</strong>）。</p><figure class="paper-figure"><a href="https://arxiv.org/pdf/2310.09568#page=14"><img src="figures/openalex-w4392567268/figure-12.png" alt="Figure 12: Overview of end-to-end compilation flow" loading="lazy"></a><figcaption>Figure 12 · <a href="https://arxiv.org/pdf/2310.09568#page=14">原文 PDF 第 14 页</a></figcaption></figure>
+<p><strong>传统编译与晶圆级编译的核心区别：</strong>
+传统加速器集群有明确的物理边界（芯片到芯片之间有过不去的“带宽悬崖”），因此任务映射通常是粗粒度的。而在晶圆级芯片上，由于片内和片间带宽极高且几乎统一，编译器面临着一个**“无缝架构（Seamless Architecture）”**。但这带来了一个极其可怕的代价：<strong>映射问题的搜索空间爆炸</strong>。</p>
+<p><strong>架构-EDA 的协同体现：任务分配演变为“物理布局布线（Place and Route）”</strong>
+在讨论 Cerebras WSE 的编译时（<strong>图 14</strong>），文章引入了 ISPD 2020 竞赛中的引擎 CU.POKer。这里的任务映射变成了一个典型带有 EDA 约束的二维布局规划问题。
+<em>优化目标转化</em>：在给定的晶圆组织上，一个算子（Kernel）运行的成本被量化建模为三个指标的加权和：</p><figure class="paper-figure"><a href="https://arxiv.org/pdf/2310.09568#page=15"><img src="figures/openalex-w4392567268/figure-14.png" alt="Figure 14: The overview of WSE compilation flow. Adapted from [95]" loading="lazy"></a><figcaption>Figure 14 · <a href="https://arxiv.org/pdf/2310.09568#page=15">原文 PDF 第 15 页</a></figcaption></figure>
+<ol>
+<li><strong>MET (Maximum Execution Time)</strong>：所有算子中的最长执行时间（决定整个流水线的吞吐量）。</li>
+<li><strong>全体算子间的全局 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>L</mi><mn>1</mn></msub></mrow></math></span> 距离（原文未定义/未说明，<span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>L</mi><mn>1</mn></msub></mrow></math></span> 单位：原文未说明）</strong>：本质上是将“算子通信延迟”建模为了二维计算阵列上的物理线长路由成本。</li>
+<li><strong>适配器开销（Adapter overhead）</strong>：量化协议转换的成本。
+<em>约束条件，源自物理硬件</em>：所有算子必须适应计算阵列面积（<span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>633</mn><mo>×</mo><mn>633</mn></mrow></math></span> 个 Tile，单位：原文未说明）；算子不能重叠；算子内存需求不能超出分配区域的 SRAM 容量限制。</li>
+</ol>
+<p><em>作者指出的局限与修正</em>：结合<strong>图 15</strong>，文章指出了 ISPD 原本成本函数的一个漏洞——传统公式只计算了算子中心点到中心点的 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>L</mi><mn>1</mn></msub></mrow></math></span> 距离，却没有惩罚那些横跨整个晶圆高度但内部连线稀疏的病态算子分布。因为原方法不符合实际系统性能考虑，后续研究进一步结合了动态规划和二进制搜索等启发式算法来优化编译速度并改进了这种建模。在这个过程中，微架构的物理通信时延被抽象为了距离坐标代价模型供编译算法进行优化求解。</p><figure class="paper-figure"><a href="https://arxiv.org/pdf/2310.09568#page=16"><img src="figures/openalex-w4392567268/figure-15.png" alt="Figure 15: As can be seen, compared   Layer1: chiplet-level" loading="lazy"></a><figcaption>Figure 15 · <a href="https://arxiv.org/pdf/2310.09568#page=16">原文 PDF 第 16 页</a></figcaption></figure>
+<hr />
+<h3>五、物理集成（Integration）</h3>
+<p>前文谈论了逻辑设计，本节详细说明如何把这块物理晶圆造出来。文章总结了三种把小型芯粒拼成大晶圆的技术途径：</p>
+<ol>
+<li><strong>基于硅中介层的集成（Silicon-Based Integration）</strong>
+利用额外的硅层作为基板，依靠 TSV（硅通孔）和微凸块进行连接。文章重点提及了 UCLA 提出的 <strong>Si-IF（硅互连织物）</strong>，它去除了传统的有机基板以降低封装成本，能在 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>15</mn><mo>,</mo><mn>000</mn><msup><mtext> mm</mtext><mn>2</mn></msup></mrow></math></span> 面积内集成 2048 个预先测试好的芯粒。</li>
+<li><strong>基于重布线层（RDL）的扇出型集成</strong>
+这是 Tesla Dojo 采用的技术（InFO_SoW，见<strong>图 16</strong>）。它的特点是把芯片的 IO 端口拉长并重新排布在芯片外的宽松区域。这种方法彻底抛弃了 PCB 载板，直接把晶圆焊在带有液冷的散热金属框架上运行。<figure class="paper-figure"><a href="https://arxiv.org/pdf/2310.09568#page=17"><img src="figures/openalex-w4392567268/figure-16.png" alt="Figure 16: Schematic cross section of InFO SoW structure. Adapted from [109]" loading="lazy"></a><figcaption>Figure 16 · <a href="https://arxiv.org/pdf/2310.09568#page=17">原文 PDF 第 17 页</a></figcaption></figure></li>
+<li><strong>基于掩膜拼接的集成（Field Stitching-Based Integration / Reticle Stitching）</strong>
+这是 Cerebras 独创的最激进的方法。前面的方法都是先把小芯片切下来，测试好，再“拼”在一起。由于光罩曝光面积有限（最大约 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>525</mn><msup><mtext> mm</mtext><mn>2</mn></msup></mrow></math></span>），Cerebras 修改了光刻机的步进曝光流程，在光罩的边缘打印交错的布线图案，直接将多个曝光区域在同一片无切割的整硅晶圆上物理“缝合”起来。结果直接产出了一整张连续的、满布 SRAM 的 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>46</mn><mo>,</mo><mn>255</mn><msup><mtext> mm</mtext><mn>2</mn></msup></mrow></math></span> 的单片芯片。</li>
+</ol>
+<hr />
+<h3>六、系统供电、时钟与散热（System）</h3>
+<p>庞大的面积带来了物理极限的三方挑战：供电、时钟与散热。</p>
+<p><strong>1. 供电（Power Delivery）与时钟（Clock Delivery）</strong></p>
+<ul>
+<li><strong>边缘供电/时钟（Edge style）</strong>：从晶圆外侧边缘通过引脚把电和时钟信号一级一级往中心传递。<em>问题</em>：面积开销巨大，中心压降严重，且链路上任何一个模块损坏都会导致芯片内大面积瘫痪。</li>
+<li><strong>垂直供电/时钟（Vertical style）</strong>：这是 Tesla 和 Cerebras 给出的最终物理选择。抛弃二维平面，利用第三维度，把稳压模块（VRM）和时钟通过 BGA（球栅阵列封装）直接垂直贴合在晶圆背面。电源垂直输入，解决传输距离和单点故障问题。</li>
+</ul>
+<p><strong>2. 散热（Heat Dissipation）</strong>
+晶圆级系统的热设计功耗（TDP）可达恐怖的 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>10</mn><mn>4</mn></msup></mrow></math></span> 瓦量级（<span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>10</mn><mo>,</mo><mn>000</mn><mtext> W</mtext></mrow></math></span>），热密度在 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>20</mn><mi>~</mi><mn>100</mn><msup><mtext> cm</mtext><mn>2</mn></msup></mrow></math></span>。
+<em>为了解决这个问题</em>：</p>
+<ul>
+<li>Cerebras 采用了庞大的水/丙二醇冷却循环，整个机器 90% 的体积被水冷和风扇占满。</li>
+<li>Tesla Dojo 设计了带强制液冷的层叠水冷板。</li>
+<li><em>未来预期</em>：作者推测，随着由于三维层叠集成热量无处散发的问题加剧，未来的终极方案可能是<strong>微流控技术（Microfluidics）</strong>，即直接在硅中介层内部刻蚀出微通道，让冷却液直接流进硅片内部把热量带走。</li>
+</ul>
+<hr />
+<h3>七、容错设计（Fault Tolerance）</h3>
+<p>对于晶圆级计算，良率问题决定生死。</p>
+<p>**【背景补充】**在半导体制造中，硅片上必定会随机产生尘埃和工艺缺陷。假设缺陷密度恒定，芯片面积越大，包含致命缺陷的概率就呈指数级飙升。
+<em>原文证据</em>：文章作者用摩菲良率模型（Murphy's yield model）推算，像 Cerebras 每个 Die（<span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>510</mn><msup><mtext> mm</mtext><mn>2</mn></msup></mrow></math></span>，TSMC 7nm 工艺缺陷密度 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>0.09</mn><mo>/</mo><msup><mtext>cm</mtext><mn>2</mn></msup></mrow></math></span>）的固有良率只有大约 60%。这意味着，一块完整的晶圆上，必然有 40% 的区域天生就是物理损坏的。要求零缺陷的晶圆级芯片根本造不出来。</p>
+<p><strong>全系统级别的容错对策：</strong>
+作者将各章节的设计缝合在了一起，指出晶圆级计算本质上是一门“与缺陷共存”的妥协艺术：</p>
+<ol>
+<li><strong>计算核心层面</strong>：Cerebras 必须把核心做得极小，并预留了约 1% 的物理冗余核心空间。当某个核心物理损坏时，启用冗余核心顶替。Tesla 采用封装路线，只挑选测试通过的已知良好晶粒（KGD）拼装，以此规避单晶粒良率极低的问题，但付出了晶粒间带宽下降的代价。</li>
+<li><strong>互连层面</strong>：二维 Mesh 也是一种容错选择。为了应对 I/O 断链，硬件设计在底层预留了冗余连接，在出现缺陷时通过重新路由恢复通信。</li>
+<li><strong>编译层面（软硬协同）</strong>：这种硬件级缺陷信息必须垂直向上穿透，作为静态约束文件暴露给软件编译器。编译器在给任务布局布线时，需要将损坏的核心和网络标记为“不可达障碍物”，直接在这个带有“窟窿”的二维面料上执行拓扑映射。</li>
+</ol>
+<hr />
+<h3>八、应用场景与结论（Application &amp; Conclusion）</h3>
+<p><strong>应用场景：</strong>
+除 AI 训练外，晶圆级计算所具备的高带宽密度和单周期响应 SRAM 特性，天然适合传统的科学计算。包括线性代数运算、模板计算（如求解偏微分方程）、N 体（N 代表粒子数量，无量纲）问题（天体引力模拟）以及谱方法（Spectral Methods）。</p>
+<p><strong>本文的主线与局限性总结（替代简单翻译结论段）：</strong>
+纵观全文，本文的主线非常清晰：
+<strong>问题起源</strong>，因大模型对算力的需求彻底超越了摩尔定律带来的常规增长步调，同时光刻机尺寸遇顶，工程师无法造出更大的单片晶圆。由此，<strong>引出变革</strong>：业界采用晶圆级拼缝或大面积堆叠封装技术，跳出单芯片尺寸的樊篱，造出了晶圆级计算系统，从根本上消灭了加速器集群节点间通信慢的瓶颈。
+但这带来了巨大的<strong>代价与技术反噬</strong>。在解决带宽问题的同时，整个系统被按压成一个二维巨片，随即爆发了无法规避的供电距离长、散热密度高、光刻缺陷难以容忍等物理危机。
+面对危机，设计者们<strong>重构了架构、算法与 EDA 流程</strong>：网络被迫采用 2D Mesh 代替胖树以方便路由；存储被迫全用 SRAM 代替 DRAM 以兼容工艺；编译过程彻底异化为一个二维平面的物理布局优化问题，且编译器必须预先容忍底层硅基物理自带的大规模残缺（Fault Tolerance）。</p>
+<p><strong>文中的关键假设与未证实局限</strong>：</p>
+<ol>
+<li>大量编译器（如 CU.POKer）在建立寻优空间时，均基于一个强假设：AI 模型的计算图可以完全平铺式地切分并在 2D 网格上找到最优映射。但这种二维强约束能否通用于未来更为复杂的网络，原文缺乏证实。</li>
+<li>即使 Tesla、Cerebras 等展示了原型机，对于 <span class="math inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>10</mn><mn>4</mn></msup></mrow></math></span> 瓦级别的热量，作者提出采用芯片内直接走水的微流控技术（Microfluidics），但这目前由于高昂的制造成本仅停留在实验室前景预测中，尚未在大规模商业晶圆处理器上获得工程证实。这点结论在产业推广时需保持谨慎。</li>
+</ol>
+</div></td></tr></table></body></html>
