@@ -41,6 +41,7 @@ Prior to that, I obtained my B.S. degree in the [https://ese.nju.edu.cn/main.htm
 == Publications
 
 === Journal Papers
+- \[J4\] Yuntao Lu, Caixu Zhao, Dehua Liang, Siting Liu, *Yuhao Ji*, Jiaxi Jiang, Xuanqi Chen, Xia Lin, Jinlei Lu, Weihua Sheng, Bei Yu, "AutoPL: Timing-Aware Pulsed-Latch Migration Framework for Clock Power Optimization", ACM Transactions on Design Automation of Electronic Systems (*TODAES*).
 - \[J3\] *Yuhao Ji*, Jiaxi Jiang, Siting Liu, Yifan Shi, Yuntao Lu, Peng Xu, Xinyun Zhang, Ziyi Wang, Yibo Lin, Bei Yu, "LibTimer: Addressing Library Evolution in Pre-Routing Timing Prediction via Continuous Library Representation", IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems (*TCAD*).
 - \[J2\] Yang Bai, Mingjun Li, *Yuhao Ji*, Bei Yu, “Co-exploration of Hardware Acceleration and Tensor Programs via Unified Compilation Interface”, ACM Transactions on Design Automation of Electronic Systems (*TODAES*).
 - \[J1\] Wendong Xu, *Yuhao Ji*, Yang Bai, Yueting Li, Yuxuan Zhao, Zhengwu Liu, Bei Yu, Ngai Wong, "PPD: A Portable and Highly Parallel Dispatching System for Deep Learning", ACM Transactions on Design Automation of Electronic Systems (*TODAES*).
